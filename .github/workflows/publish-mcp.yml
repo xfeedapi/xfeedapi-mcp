@@ -1,0 +1,56 @@
+name: Publish MCP Registry metadata
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency: mcp-registry-publication
+
+jobs:
+  publish:
+    if: github.repository == 'xfeedapi/xfeedapi-mcp' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+
+      - name: Check the published npm package and registry version
+        id: check
+        run: |
+          set -euo pipefail
+          version=$(jq -er '.version' server.json)
+          package_version=$(jq -er '.packages[0].version' server.json)
+          curl -fsS --retry 2 "https://registry.npmjs.org/xfeedapi-mcp/$package_version" > npm-release.json
+          jq -e --slurpfile server server.json '
+            .name == $server[0].packages[0].identifier and
+            .version == $server[0].packages[0].version and
+            .mcpName == $server[0].name and .mcpName == "io.github.xfeedapi/xfeedapi-mcp"
+          ' npm-release.json
+          url="https://registry.modelcontextprotocol.io/v0.1/servers/io.github.xfeedapi%2Fxfeedapi-mcp/versions/$version"
+          status=$(curl -sS --retry 2 -o record.json -w '%{http_code}' "$url")
+          case "$status" in
+            200) jq -e --arg version "$version" '.server.name == "io.github.xfeedapi/xfeedapi-mcp" and .server.version == $version' record.json ;;
+            404) jq -e '.status == 404' record.json
+                 echo 'publish=true' >> "$GITHUB_OUTPUT" ;;
+            *) echo "Registry returned HTTP $status" >&2; exit 1 ;;
+          esac
+
+      - name: Verify the publisher and publish server.json
+        if: steps.check.outputs.publish == 'true'
+        env:
+          PUBLISHER_VERSION: v1.8.37
+          PUBLISHER_SHA256: b02fb3df0a3ae35a1ebcf66cf64f367890360ac7a143c8a2a597f541586be4e4
+        run: |
+          set -euo pipefail
+          url="https://github.com/modelcontextprotocol/registry/releases/download/$PUBLISHER_VERSION/mcp-publisher_linux_amd64.tar.gz"
+          curl -fsSL --retry 2 -o publisher.tar.gz "$url"
+          echo "$PUBLISHER_SHA256  publisher.tar.gz" | sha256sum --check
+          tar -xzf publisher.tar.gz mcp-publisher
+          ./mcp-publisher validate
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish
