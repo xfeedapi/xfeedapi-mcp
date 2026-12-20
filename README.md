@@ -11,7 +11,7 @@
 MCP server, CLI, and agent skills for [XFeedAPI](https://xfeedapi.com): read public X (Twitter) profiles, timelines, advanced search, tweets by ID, replies, followers, trends, and List timelines from Claude, Cursor, Windsurf, OpenClaw, Codex, or any MCP client.
 
 - **Stdio proxy** to the hosted XFeedAPI MCP server (`https://mcp.xfeedapi.com/mcp`). Tool names, schemas, and descriptions come straight from the hosted `tools/list`, so they never drift.
-- **CLI** (`xfeedapi`) for the same 8 tools from a terminal or a shell script.
+- **CLI** (`xfeedapi`) for the read-only X tools from a terminal or a shell script (9 hosted MCP tools total: free `get_account` + 8 read-only X data tools).
 - **Two agent skills** for [skills.sh](https://skills.sh) and [ClawHub](https://clawhub.ai): `x-timeline-search` and `x-profile-followers-audit`.
 - Zero runtime dependencies. Node 18+. MIT.
 
@@ -23,6 +23,7 @@ All tools are read-only.
 
 | Tool | Gateway endpoint | What it returns |
 | --- | --- | --- |
+| `get_account` | account metadata (0 credits) | Credit balance, QPS/search tier limits, and key validity |
 | `get_user_profile` | `/twitter/user/info` | Public profile metadata, follower counts, verification state |
 | `get_user_tweets` | `/twitter/user/last_tweets` | Recent posts from a user timeline, optional replies, cursor pagination |
 | `search_tweets` | `/twitter/tweet/advanced_search` | X advanced search ordered by Latest or Top |
@@ -76,9 +77,9 @@ claude mcp add --transport http xfeedapi https://mcp.xfeedapi.com/mcp \
 }
 ```
 
-- **Scope:** All 8 MCP tools (`get_user_profile`, `get_user_tweets`, `search_tweets`, `get_tweets_by_ids`, `get_tweet_replies`, `get_user_followers`, `get_trends`, `get_list_tweets`) are public and read-only. Posting, likes, follows, DMs, login/cookie sessions, and webhook streams require **Official X API v2**.
-- **Full REST compatibility:** 37 `/twitter/*` routes at `https://api.xfeedapi.com` (`5,000` free trial credits, no card; Whop Card/Apple Pay, direct Alipay CNY, NOWPayments Crypto `+2%`, `+20%` first top-up bonus, accountless x402 Base USDC).
-- **Guide & URL Checker:** <https://xfeedapi.com/docs/twitterapi-io-migration>
+- **Scope:** All 9 MCP tools (free `get_account` + 8 read-only X data tools: `get_user_profile`, `get_user_tweets`, `search_tweets`, `get_tweets_by_ids`, `get_tweet_replies`, `get_user_followers`, `get_trends`, `get_list_tweets`) are public and read-only. Posting, likes, follows, DMs, login/cookie sessions, and webhook streams require **Official X API v2**. Replaces `https://mcp.twitterapi.io/mcp`.
+- **Full REST compatibility:** 37 `/twitter/*` routes at `https://api.xfeedapi.com` (`5,000` free trial credits, no card, `0.2 QPS`, `5` search calls/day; paid `$0.120/1K` timelines, `$0.100/1K` batch IDs, `$0.250/1K` search, `$0.180/1K` single profiles, `$0.030/1K` batch profiles & followers, `4–20 QPS`; Whop Card/Apple Pay, direct Alipay CNY, NOWPayments Crypto `+5%`, `+10%` first top-up bonus on `$25+` up to `250,000` cr, accountless x402 Base USDC).
+- **Guides:** [n8n, Dify & MCP Migration](https://xfeedapi.com/docs/n8n-dify-twitter-api-migration) · [Agent Playbook (`/migrate.md`)](https://xfeedapi.com/migrate.md) · [Compare Alternatives (`/vs`)](https://xfeedapi.com/vs) · [Full Migration Guide](https://xfeedapi.com/docs/twitterapi-io-migration)
 
 ## Use the stdio proxy
 
