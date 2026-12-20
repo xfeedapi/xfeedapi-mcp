@@ -11,7 +11,10 @@
     "twitter-scraper",
     "social-listening",
     "claude",
-    "agent-skills"
+    "agent-skills",
+    "twitter-mcp",
+    "twitterapi-io-alternative",
+    "twitterapi-io-migration"
   ],
   "homepage": "https://xfeedapi.com",
   "repository": {

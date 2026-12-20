@@ -56,6 +56,30 @@ claude mcp add --transport http xfeedapi https://mcp.xfeedapi.com/mcp \
 
 More client configs (Cursor, Windsurf, Claude Desktop, OpenClaw, Meta Muse): <https://xfeedapi.com/docs/hosted-mcp>.
 
+## Migrating from twitterapi.io (HTTP 410)
+
+`api.twitterapi.io` and `mcp.twitterapi.io` permanently discontinued service on December 19, 2026 (`HTTP 410 Gone`, `service_discontinued`). Replace your MCP server URL and key with XFeedAPI for read-only public X tools:
+
+```bash
+claude mcp add --transport http xfeedapi https://mcp.xfeedapi.com/mcp \
+  --header "X-API-Key: $XFEEDAPI_API_KEY"
+```
+
+```json
+{
+  "mcpServers": {
+    "xfeedapi": {
+      "url": "https://mcp.xfeedapi.com/mcp",
+      "headers": { "X-API-Key": "xf_live_your_key_here" }
+    }
+  }
+}
+```
+
+- **Scope:** All 8 MCP tools (`get_user_profile`, `get_user_tweets`, `search_tweets`, `get_tweets_by_ids`, `get_tweet_replies`, `get_user_followers`, `get_trends`, `get_list_tweets`) are public and read-only. Posting, likes, follows, DMs, login/cookie sessions, and webhook streams require **Official X API v2**.
+- **Full REST compatibility:** 37 `/twitter/*` routes at `https://api.xfeedapi.com` (`5,000` free trial credits, no card; Whop Card/Apple Pay, direct Alipay CNY, NOWPayments Crypto `+2%`, `+20%` first top-up bonus, accountless x402 Base USDC).
+- **Guide & URL Checker:** <https://xfeedapi.com/docs/twitterapi-io-migration>
+
 ## Use the stdio proxy
 
 For clients that only speak stdio:
