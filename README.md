@@ -33,7 +33,7 @@ All tools are read-only.
 | `get_trends` | `/twitter/trends` | Trending topics by tab (trending, news, sports, entertainment) |
 | `get_list_tweets` | `/twitter/list/tweets` | Recent posts from members of an X List |
 
-Every tool accepts `fresh: true` to bypass the gateway cache. Cached responses (`X-Cache: HIT`) cost 50% of the base credits; errors cost 0.
+The 8 X data tools accept `fresh: true` to bypass the gateway cache (`get_account` takes no arguments and costs 0 credits). Cached responses (`X-Cache: HIT`) cost 50% of the base credits; errors cost 0.
 
 ## Use the hosted server directly
 
@@ -97,8 +97,6 @@ For clients that only speak stdio:
 }
 ```
 
-Before the npm release, replace `"xfeedapi-mcp"` with `"github:xfeedapi/xfeedapi-mcp"`.
-
 Without `XFEEDAPI_API_KEY`, `tools/list` still works and tool calls return sign-up guidance instead of data.
 
 Docker:
@@ -112,6 +110,7 @@ docker run -i --rm -e XFEEDAPI_API_KEY xfeedapi-mcp
 
 ```bash
 export XFEEDAPI_API_KEY=xf_live_...
+npx -y --package=xfeedapi-mcp xfeedapi account
 npx -y --package=xfeedapi-mcp xfeedapi profile openai
 npx -y --package=xfeedapi-mcp xfeedapi tweets vercel --replies
 npx -y --package=xfeedapi-mcp xfeedapi search "from:openai lang:en" --top
@@ -151,7 +150,7 @@ Both skills carry the published credit rates, pagination stop rules, and untrust
 npm ci
 npm run lint
 npm run build
-npm run parity   # compares the 8 tool names with the live /mcp and server card
+npm run parity   # compares the 9 tool names with the live /mcp and server card
 ```
 
 ## Links

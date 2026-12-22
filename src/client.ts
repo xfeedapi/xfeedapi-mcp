@@ -14,10 +14,12 @@ export const PRICING_URL = `${XFEEDAPI_ORIGIN}/pricing`
 export const DOCS_URL = `${XFEEDAPI_ORIGIN}/docs/hosted-mcp`
 
 /**
- * The 8 read-only tools exposed by the hosted server. The proxy always serves the live
- * hosted `tools/list`; this list is the parity contract checked by `npm run parity`.
+ * The 9 read-only tools exposed by the hosted server (free get_account + 8 X data tools).
+ * The proxy always serves the live hosted `tools/list`; this list is the parity contract
+ * checked by `npm run parity`.
  */
 export const TOOL_NAMES = [
+  'get_account',
   'get_user_profile',
   'get_user_tweets',
   'search_tweets',

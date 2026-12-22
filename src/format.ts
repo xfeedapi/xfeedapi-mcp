@@ -58,7 +58,26 @@ export function summarize(tool: string, payload: unknown): string {
   const data = asObj(body.data)
   const lines: (string | null)[] = []
 
-  if (tool === 'get_user_profile') {
+  if (tool === 'get_account') {
+    const access = str(body.access) ?? 'unknown'
+    const remaining = num(body.credits_remaining)
+    const mode = body.trial === true ? 'trial' : 'paid'
+    lines.push(
+      `Access: ${access} (${mode})  credits ${remaining == null ? '-' : remaining.toLocaleString('en-US')}`,
+      `Limits: ${num(body.qps) ?? '-'} QPS  concurrency ${num(body.concurrency) ?? '-'}  search ${num(body.search_rpm_limit) ?? '-'} RPM (${num(body.search_concurrency) ?? '-'} concurrent)`,
+      `Pagination: ${body.pagination_allowed === true ? 'allowed' : 'restricted'}`,
+    )
+    if (body.trial === true && str(body.trial_expires_at)) {
+      lines.push(`Trial expires: ${body.trial_expires_at}`)
+    }
+    const searchRemaining = num(body.search_calls_remaining_today)
+    if (searchRemaining != null) {
+      lines.push(
+        `Search calls remaining today: ${searchRemaining}${str(body.trial_search_resets_at_utc) ? ` (resets ${body.trial_search_resets_at_utc})` : ''}`,
+      )
+    }
+    if (str(body.dashboard_url)) lines.push(`Dashboard: ${body.dashboard_url}`)
+  } else if (tool === 'get_user_profile') {
     const user = data ?? {}
     lines.push(userLine(user), `  following ${count(user.following)}  posts ${count(user.statusesCount)}`)
     if (str(user.description)) lines.push(`  ${oneLine(str(user.description), 200)}`)

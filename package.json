@@ -1,6 +1,6 @@
 {
   "name": "xfeedapi-mcp",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "MCP stdio server, CLI and agent skills for XFeedAPI: public X (Twitter) profiles, timelines, search, replies, followers, trends and Lists.",
   "keywords": [
     "mcp",

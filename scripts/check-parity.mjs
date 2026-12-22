@@ -1,5 +1,5 @@
 // Checks that the package, the skills, the hosted /mcp tools/list and the public
-// server card all name the same 8 tools. Needs network; no API key.
+// server card all name the same 9 tools. Needs network; no API key.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'

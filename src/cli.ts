@@ -4,6 +4,7 @@ import { summarize } from './format.js'
 const HELP = `xfeedapi ${VERSION} — public X (Twitter) data from the terminal via XFeedAPI
 
 Usage
+  xfeedapi account                          get_account (0 credits)
   xfeedapi profile <handle>                 get_user_profile
   xfeedapi tweets <handle> [--replies]      get_user_tweets
   xfeedapi search <query…> [--top]          search_tweets (Latest by default)
@@ -65,6 +66,8 @@ type Call = { tool: string; args: Record<string, unknown> } | { usage: string }
 function buildCall(command: string, rest: string[], flags: Set<string>, values: Map<string, string>): Call {
   const first = rest[0]
   switch (command) {
+    case 'account':
+      return { tool: 'get_account', args: {} }
     case 'profile':
       return first ? { tool: 'get_user_profile', args: { userName: handle(first) } } : { usage: 'xfeedapi profile <handle>' }
     case 'tweets':
@@ -139,7 +142,8 @@ export async function runCli(argv: string[], client: XFeedApiClient = XFeedApiCl
       return 1
     }
     const cursor = values.get('--cursor')
-    const args = { ...call.args, ...(cursor ? { cursor } : {}), ...(flags.has('--fresh') ? { fresh: true } : {}) }
+    const args =
+      call.tool === 'get_account' ? {} : { ...call.args, ...(cursor ? { cursor } : {}), ...(flags.has('--fresh') ? { fresh: true } : {}) }
     const body = await client.callJson(call.tool, args)
     out.stdout(json ? JSON.stringify(body, null, 2) : summarize(call.tool, body))
     return 0
